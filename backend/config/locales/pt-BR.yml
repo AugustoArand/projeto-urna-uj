@@ -1,0 +1,32 @@
+pt-BR:
+  activerecord:
+    models:
+      eleitor: Eleitor
+      candidato: Candidato
+      voto: Voto
+    attributes:
+      eleitor:
+        nome: Nome
+        cpf: CPF
+        titulo_eleitor: Título de eleitor
+        data_nascimento: Data de nascimento
+        password: Senha
+        password_confirmation: Confirmação da senha
+      candidato:
+        numero: Número
+        nome: Nome
+        partido: Partido
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "não pode ficar em branco"
+      present: "deve ficar em branco"
+      taken: "já está cadastrado"
+      invalid: "é inválido"
+      confirmation: "não confere com %{attribute}"
+      too_short: "é muito curto (mínimo: %{count} caracteres)"
+      too_long: "é muito longo (máximo: %{count} caracteres)"
+      required: "é obrigatório"
+      idade_minima: "indica idade inferior a %{idade} anos"
+      restrict_dependent_destroy:
+        has_many: "não pode ser excluído pois possui %{record} associados"

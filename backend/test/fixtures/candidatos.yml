@@ -1,0 +1,10 @@
+ana:
+  numero: "13"
+  nome: Ana Souza
+  partido: PDA
+  vice: Carlos Lima
+
+bruno:
+  numero: "22"
+  nome: Bruno Ferreira
+  partido: PNC

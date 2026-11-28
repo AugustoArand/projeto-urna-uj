@@ -1,0 +1,33 @@
+{
+  "project": "projeto-urna-uj",
+  "projectId": "dfec717f-8824-4106-88e4-699fda7fdfef",
+  "environment": "production",
+  "databases": [
+    "postgres"
+  ],
+  "services": [
+    {
+      "name": "backend",
+      "path": "backend",
+      "type": "backend",
+      "framework": "rails-api",
+      "domain": false,
+      "variables": {
+        "DATABASE_URL": "${{Postgres.DATABASE_URL}}",
+        "SECRET_KEY_BASE": "${secret:64}",
+        "PORT": "8080"
+      }
+    },
+    {
+      "name": "frontend",
+      "path": "frontend",
+      "type": "frontend",
+      "framework": "rails",
+      "domain": true,
+      "variables": {
+        "SECRET_KEY_BASE": "${secret:64}",
+        "BACKEND_URL": "http://${{backend.RAILWAY_PRIVATE_DOMAIN}}:${{backend.PORT}}"
+      }
+    }
+  ]
+}
