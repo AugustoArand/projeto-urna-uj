@@ -1,0 +1,13 @@
+# Comuns aos dois apps Rails
+**/.bundle
+**/log/*
+!**/log/.keep
+**/tmp/*
+!**/tmp/.keep
+**/storage/*
+!**/storage/.keep
+**/config/master.key
+**/.env*
+!**/.env.example
+**/vendor/bundle
+.DS_Store

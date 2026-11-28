@@ -1,0 +1,113 @@
+# Pipeline de CI/CD da urna eletrônica.
+#
+# - Em pull requests: roda os testes do que mudou (backend e/ou frontend).
+# - Em push na main: roda os testes e, se passarem, faz deploy no Railway
+#   com a Railway CLI. O backend sobe antes do frontend.
+#
+# Configuração necessária no GitHub (Settings → Secrets and variables → Actions):
+#   secret   RAILWAY_TOKEN             token de projeto do Railway (ambiente production)
+#   variable RAILWAY_BACKEND_SERVICE   nome do serviço backend  (padrão: backend)
+#   variable RAILWAY_FRONTEND_SERVICE  nome do serviço frontend (padrão: frontend)
+name: CI/CD Railway
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: urna-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  mudancas:
+    name: Detectar mudanças
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ github.event_name == 'workflow_dispatch' || steps.filtro.outputs.backend == 'true' }}
+      frontend: ${{ github.event_name == 'workflow_dispatch' || steps.filtro.outputs.frontend == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filtro
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+              - '.github/workflows/deploy.yml'
+            frontend:
+              - 'frontend/**'
+              - '.github/workflows/deploy.yml'
+
+  testes-backend:
+    name: Testes backend
+    needs: mudancas
+    if: needs.mudancas.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    env:
+      RAILS_ENV: test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+          bundler-cache: true
+          working-directory: backend
+      - run: bin/rails db:test:prepare
+      - run: bin/rails test
+
+  testes-frontend:
+    name: Testes frontend
+    needs: mudancas
+    if: needs.mudancas.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    env:
+      RAILS_ENV: test
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+          bundler-cache: true
+          working-directory: frontend
+      - run: bin/rails test
+
+  deploy-backend:
+    name: Deploy backend (Railway)
+    needs: testes-backend
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    container: ghcr.io/railwayapp/cli:latest
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      # --path-as-root envia só a pasta backend/ (com seu Dockerfile e railway.toml);
+      # --ci acompanha o build e falha o job se o deploy falhar.
+      - run: railway up backend --path-as-root --ci --service "${{ vars.RAILWAY_BACKEND_SERVICE || 'backend' }}" --message "${{ github.sha }}"
+
+  deploy-frontend:
+    name: Deploy frontend (Railway)
+    needs: [testes-frontend, deploy-backend]
+    # Roda se os testes do frontend passaram e o backend foi publicado ou não precisou ser.
+    if: >-
+      always() &&
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      needs.testes-frontend.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.deploy-backend.result)
+    runs-on: ubuntu-latest
+    environment: production
+    container: ghcr.io/railwayapp/cli:latest
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: railway up frontend --path-as-root --ci --service "${{ vars.RAILWAY_FRONTEND_SERVICE || 'frontend' }}" --message "${{ github.sha }}"
