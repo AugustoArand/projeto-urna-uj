@@ -33,5 +33,30 @@ class InicioPage < BasePage
         end
       end
     end
+
+    parceria(doc)
+  end
+
+  def parceria(doc)
+    doc.section(class: "parceria", "aria-labelledby" => "titulo-parceria") do
+      doc.div(class: "parceria-selo", "aria-hidden" => "true") { doc.text("🎓") }
+      doc.div(class: "parceria-texto") do
+        doc.span("Parceria", class: "etapa")
+        doc.h2("Projeto desenvolvido em parceria com o Centro Universitário Jorge Amado",
+               id: "titulo-parceria")
+        doc.p_("O #{NOME_SISTEMA} nasceu como projeto de extensão dos cursos de Análise e " \
+               "Desenvolvimento de Sistemas e Sistemas de Informação da UNIJORGE, em Salvador – BA. " \
+               "Estudantes levam o que constroem em sala para escolas do Ensino Médio, ajudando " \
+               "jovens a entender o voto eletrônico e a identificar a desinformação.")
+        doc.ul(class: "video-chips", "aria-label" => "Sobre o projeto") do
+          doc.li("Extensão Curricular 2026.2")
+          doc.li("ODS 16 · Instituições Eficazes")
+          doc.li("ODS 4 · Educação de Qualidade")
+        end
+        doc.div(class: "acoes") do
+          doc.a("Conheça a missão em vídeo", href: video_path, class: "botao botao-secundario")
+        end
+      end
+    end
   end
 end

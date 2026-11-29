@@ -5,7 +5,7 @@ class PaginasTest < ActiveSupport::TestCase
     pagina = InicioPage.new
     assert pagina.to_html.start_with?("<!DOCTYPE html>")
     documento = html(pagina)
-    assert_equal "Início · Urna Eletrônica", documento.at_css("title").text
+    assert_equal "Início · Voto Jovem", documento.at_css("title").text
     assert documento.at_css('link[rel=stylesheet][href="/estilo.css"]')
   end
 
@@ -48,5 +48,14 @@ class PaginasTest < ActiveSupport::TestCase
     assert_equal "/videos/apresentacao.mp4", video.at_css("source")["src"]
     assert documento.at_css('script[src="/video.js"]')
     assert_equal "/video", documento.at_css(".menu a", text: "Vídeo Apresentação")["href"]
+  end
+
+  test "início mostra a parceria com a UNIJORGE e o menu marca a página atual" do
+    documento = html(InicioPage.new)
+    assert_includes documento.at_css(".parceria h2").text, "Centro Universitário Jorge Amado"
+    assert_equal "Voto Jovem", documento.at_css(".marca").text.strip.delete_prefix("▣").strip
+
+    menu = html(ResultadosPage.new(resultado: FakeBackendApi.new.resultados.corpo)).css(".menu a[aria-current=page]")
+    assert_equal ["Resultados"], menu.map(&:text)
   end
 end
