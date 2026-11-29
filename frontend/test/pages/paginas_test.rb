@@ -58,4 +58,18 @@ class PaginasTest < ActiveSupport::TestCase
     menu = html(ResultadosPage.new(resultado: FakeBackendApi.new.resultados.corpo)).css(".menu a[aria-current=page]")
     assert_equal ["Resultados"], menu.map(&:text)
   end
+
+  test "início traz a cartilha com sinais de alerta, passos, atitudes e links externos seguros" do
+    documento = html(InicioPage.new)
+    cartilha = documento.at_css("section#cartilha")
+    assert_equal "Antes de compartilhar, verifique!", cartilha.at_css("h2").text
+    assert_equal 6, cartilha.css(".cartilha-alerta").size
+    assert_equal 6, cartilha.css(".cartilha-passos li").size
+    assert cartilha.at_css(".cartilha-faca li") && cartilha.at_css(".cartilha-evite li")
+    cartilha.css(".cartilha-links a").each do |link|
+      assert link["href"].start_with?("https://")
+      assert_equal "noopener noreferrer", link["rel"]
+    end
+    assert documento.at_css('script[src="/cartilha.js"]')
+  end
 end
