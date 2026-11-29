@@ -147,7 +147,10 @@ class InicioPage < BasePage
 
   def parceria(doc)
     doc.section(class: "parceria", "aria-labelledby" => "titulo-parceria") do
-      doc.div(class: "parceria-selo", "aria-hidden" => "true") { doc.text("🎓") }
+      doc.div(class: "parceria-logo") do
+        doc.img(src: "/unijorge-logo.png", alt: "Logo do Centro Universitário Jorge Amado (UNIJORGE)",
+                width: "171", height: "49")
+      end
       doc.div(class: "parceria-texto") do
         doc.span("Parceria", class: "etapa")
         doc.h2("Projeto desenvolvido em parceria com o Centro Universitário Jorge Amado",

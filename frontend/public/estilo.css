@@ -437,24 +437,24 @@ h1 { margin: 0 0 8px; font-size: 1.75rem; line-height: 1.2; }
   border-radius: var(--raio);
   background: linear-gradient(135deg, color-mix(in srgb, var(--primaria) 8%, var(--superficie)), var(--superficie) 60%);
 }
-.parceria-selo {
+.parceria-logo {
   flex: none;
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 18px;
-  background: var(--primaria);
-  font-size: 2rem;
-  box-shadow: 0 10px 24px -10px var(--primaria);
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--borda);
+  box-shadow: 0 10px 24px -14px rgb(15 23 42 / 0.45);
 }
+.parceria-logo img { display: block; width: 171px; max-width: 100%; height: auto; }
 .parceria h2 { margin: 0 0 8px; font-size: 1.4rem; line-height: 1.3; }
 .parceria p { margin: 0; color: var(--texto-suave); }
 .parceria .acoes { margin-top: 20px; }
 
 @media (max-width: 760px) {
   .parceria { flex-direction: column; gap: 16px; padding: 24px; }
-  .parceria-selo { width: 56px; height: 56px; font-size: 1.6rem; }
+  .parceria-logo { padding: 14px 16px; }
   .menu-link { padding: 6px 10px; }
 }
 
