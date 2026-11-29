@@ -53,9 +53,26 @@ class PaginasTest < ActiveSupport::TestCase
   test "início mostra a parceria com a UNIJORGE e o menu marca a página atual" do
     documento = html(InicioPage.new)
     assert_includes documento.at_css(".parceria h2").text, "Centro Universitário Jorge Amado"
+    logo = documento.at_css(".parceria-logo img")
+    assert_equal "/unijorge-logo.png", logo["src"]
+    assert_includes logo["alt"], "UNIJORGE"
     assert_equal "Voto Jovem", documento.at_css(".marca").text.strip.delete_prefix("▣").strip
 
     menu = html(ResultadosPage.new(resultado: FakeBackendApi.new.resultados.corpo)).css(".menu a[aria-current=page]")
     assert_equal ["Resultados"], menu.map(&:text)
+  end
+
+  test "início traz a cartilha com sinais de alerta, passos, atitudes e links externos seguros" do
+    documento = html(InicioPage.new)
+    cartilha = documento.at_css("section#cartilha")
+    assert_equal "Antes de compartilhar, verifique!", cartilha.at_css("h2").text
+    assert_equal 6, cartilha.css(".cartilha-alerta").size
+    assert_equal 6, cartilha.css(".cartilha-passos li").size
+    assert cartilha.at_css(".cartilha-faca li") && cartilha.at_css(".cartilha-evite li")
+    cartilha.css(".cartilha-links a").each do |link|
+      assert link["href"].start_with?("https://")
+      assert_equal "noopener noreferrer", link["rel"]
+    end
+    assert documento.at_css('script[src="/cartilha.js"]')
   end
 end
