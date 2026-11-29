@@ -18,8 +18,8 @@ class VideoPage < BasePage
 
   def corpo(doc)
     doc.section(class: "video-hero") do
-      doc.span("Projeto de Extensão · 2026.2", class: "video-selo")
-      doc.h1("Urna Cidadã")
+      doc.span("Projeto de Extensão Urna Cidadã · 2026.2", class: "video-selo")
+      doc.h1(NOME_SISTEMA)
       doc.p_("Simulação educativa do voto eletrônico e combate à desinformação em ano eleitoral",
              class: "subtitulo")
     end

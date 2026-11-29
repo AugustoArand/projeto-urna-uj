@@ -2,6 +2,14 @@
 # monta seu HTML programaticamente com o Nokogiri::HTML5::Builder: o
 # layout fica aqui e cada subclasse implementa `titulo` e `corpo(doc)`.
 class BasePage
+  NOME_SISTEMA = "Voto Jovem".freeze
+
+  # Página de cada link do menu, para marcar o item ativo.
+  MENU_ATIVO = {
+    "VideoPage" => :video, "ResultadosPage" => :resultados, "UrnaPage" => :votar,
+    "LoginPage" => :entrar, "CadastroPage" => :cadastrar
+  }.freeze
+
   include Rails.application.routes.url_helpers
 
   attr_reader :csrf_token, :flash, :eleitor_nome
@@ -49,7 +57,7 @@ class BasePage
   def cabeca(doc)
     doc.meta(charset: "utf-8")
     doc.meta(name: "viewport", content: "width=device-width, initial-scale=1")
-    doc.title("#{titulo} · Urna Eletrônica")
+    doc.title("#{titulo} · #{NOME_SISTEMA}")
     doc.link(rel: "icon", href: "/icon.svg", type: "image/svg+xml")
     doc.link(rel: "stylesheet", href: "/estilo.css")
     scripts.each { |src| doc.script(src: src, defer: "defer") }
@@ -59,23 +67,30 @@ class BasePage
     doc.header(class: "topo") do
       doc.a(href: root_path, class: "marca") do
         doc.span("▣", class: "marca-icone", "aria-hidden" => "true")
-        doc.span("Urna Eletrônica")
+        doc.span(NOME_SISTEMA)
       end
       doc.nav(class: "menu", "aria-label" => "Navegação principal") do
-        doc.a("Vídeo Apresentação", href: video_path)
-        doc.a("Resultados", href: resultados_path)
+        item_menu(doc, "Vídeo Apresentação", video_path, :video)
+        item_menu(doc, "Resultados", resultados_path, :resultados)
         if eleitor_nome
-          doc.a("Votar", href: urna_path)
+          item_menu(doc, "Votar", urna_path, :votar)
           doc.span(eleitor_nome.split.first, class: "menu-usuario")
           formulario(doc, sair_path, metodo: :delete, classe: "form-sair") do
             doc.button("Sair", type: "submit", class: "link")
           end
         else
-          doc.a("Entrar", href: entrar_path)
-          doc.a("Cadastrar", href: cadastro_path, class: "botao botao-pequeno")
+          item_menu(doc, "Entrar", entrar_path, :entrar)
+          doc.a("Cadastrar", href: cadastro_path, class: "botao botao-pequeno",
+                                 **(MENU_ATIVO[self.class.name] == :cadastrar ? { "aria-current" => "page" } : {}))
         end
       end
     end
+  end
+
+  def item_menu(doc, texto, href, chave)
+    atributos = { href: href, class: "menu-link" }
+    atributos["aria-current"] = "page" if MENU_ATIVO[self.class.name] == chave
+    doc.a(texto, **atributos)
   end
 
   def mensagens(doc)
@@ -88,7 +103,7 @@ class BasePage
 
   def rodape(doc)
     doc.footer(class: "rodape") do
-      doc.p_("Projeto acadêmico de urna eletrônica · HTML gerado com Nokogiri")
+      doc.p_("#{NOME_SISTEMA} · Projeto de extensão em parceria com o Centro Universitário Jorge Amado")
     end
   end
 
