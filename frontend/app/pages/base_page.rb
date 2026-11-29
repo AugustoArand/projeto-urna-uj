@@ -62,6 +62,7 @@ class BasePage
         doc.span("Urna Eletrônica")
       end
       doc.nav(class: "menu", "aria-label" => "Navegação principal") do
+        doc.a("Vídeo Apresentação", href: video_path)
         doc.a("Resultados", href: resultados_path)
         if eleitor_nome
           doc.a("Votar", href: urna_path)
