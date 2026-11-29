@@ -274,3 +274,135 @@ h1 { margin: 0 0 8px; font-size: 1.75rem; line-height: 1.2; }
   .tabela-resultados { font-size: 0.85rem; }
   .percentual { min-width: 100px; }
 }
+
+/* ---------- Vídeo Apresentação ---------- */
+.video-hero { text-align: center; padding: 8px 0 32px; }
+.video-hero h1 {
+  font-size: clamp(2rem, 6vw, 3rem);
+  letter-spacing: -0.02em;
+  background: linear-gradient(120deg, var(--primaria-escura), var(--primaria) 55%, var(--verde));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.video-hero .subtitulo { max-width: 560px; margin: 0 auto; font-size: 1.05rem; }
+.video-selo {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 6px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--primaria);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.video-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.video-moldura { position: relative; margin: 0; justify-self: center; width: 100%; max-width: 340px; }
+.video-moldura::before {
+  content: "";
+  position: absolute;
+  inset: 8% -12%;
+  z-index: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--primaria) 35%, transparent), transparent);
+  filter: blur(24px);
+  pointer-events: none;
+}
+.video-tela {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 478 / 850;
+  overflow: hidden;
+  border: 10px solid #0b1120;
+  border-radius: 36px;
+  background: #000;
+  box-shadow: 0 30px 60px -20px rgb(15 23 42 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06) inset;
+}
+.video-tela video { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.video-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.45));
+  cursor: pointer;
+}
+.video-play-icone {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  padding-left: 6px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--primaria-escura);
+  font-size: 1.8rem;
+  box-shadow: 0 0 0 10px rgb(255 255 255 / 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.video-play:hover .video-play-icone,
+.video-play:focus-visible .video-play-icone { transform: scale(1.08); box-shadow: 0 0 0 16px rgb(255 255 255 / 0.22); }
+.video-play:focus-visible { outline: 3px solid var(--primaria); outline-offset: -3px; }
+.video-legenda { position: relative; z-index: 1; margin-top: 14px; text-align: center; color: var(--texto-suave); font-size: 0.85rem; }
+
+.video-missao h2 { margin: 0 0 8px; font-size: 1.6rem; }
+.video-missao > p { margin: 0; color: var(--texto-suave); font-size: 1.05rem; }
+.video-pilares { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
+.video-pilar {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.video-pilar:hover { transform: translateY(-2px); border-color: var(--primaria); }
+.video-pilar h3 { margin: 0 0 2px; font-size: 1rem; }
+.video-pilar p { margin: 0; color: var(--texto-suave); font-size: 0.92rem; }
+.video-pilar-icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--fundo);
+  font-size: 1.3rem;
+}
+.video-chips { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.video-chips li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .video-grade { grid-template-columns: 1fr; gap: 32px; }
+  .video-moldura { max-width: 300px; }
+  .video-missao .acoes { justify-content: center; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .video-tela { border-color: #334155; box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(148 163 184 / 0.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-pilar, .video-play-icone { transition: none; }
+}

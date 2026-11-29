@@ -62,4 +62,11 @@ class FluxoEleitorTest < ActionDispatch::IntegrationTest
     assert_response :service_unavailable
     assert_select "h1", "Ops!"
   end
+
+  test "página de vídeo abre sem login" do
+    get "/video"
+    assert_response :success
+    assert_select "h1", "Urna Cidadã"
+    assert_select "video source[src='/videos/apresentacao.mp4']"
+  end
 end

@@ -15,4 +15,6 @@ Rails.application.routes.draw do
   get "urna/fim" => "urna#fim"
 
   get "resultados" => "resultados#index"
+
+  get "video" => "paginas#video", as: :video
 end

@@ -39,4 +39,14 @@ class PaginasTest < ActiveSupport::TestCase
     assert_includes lider.text, "Ana Souza"
     assert_includes lider.text, "100,0%"
   end
+
+  test "vídeo de apresentação traz player com capa, fonte mp4 e link no menu" do
+    documento = html(VideoPage.new)
+    video = documento.at_css("video#video-apresentacao")
+    assert video, "faltando o player"
+    assert_equal "/videos/apresentacao-capa.jpg", video["poster"]
+    assert_equal "/videos/apresentacao.mp4", video.at_css("source")["src"]
+    assert documento.at_css('script[src="/video.js"]')
+    assert_equal "/video", documento.at_css(".menu a", text: "Vídeo Apresentação")["href"]
+  end
 end
