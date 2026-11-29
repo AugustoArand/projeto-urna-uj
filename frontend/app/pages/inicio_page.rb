@@ -83,21 +83,21 @@ class InicioPage < BasePage
 
   def cartilha(doc)
     doc.section(class: "cartilha", id: "cartilha", "aria-labelledby" => "titulo-cartilha") do
-      doc.header(class: "cartilha-cabecalho") do
-        doc.span("Cartilha", class: "etapa")
+      doc.header(class: "cartilha-banner") do
+        doc.span("🛡️", class: "cartilha-banner-icone", "aria-hidden" => "true")
+        doc.span("Cartilha do eleitor jovem", class: "cartilha-selo")
         doc.h2("Antes de compartilhar, verifique!", id: "titulo-cartilha")
         doc.p_("Notícias falsas e conteúdos criados por inteligência artificial circulam rápido nas redes " \
                "sociais, nos grupos de mensagens e até em veículos de comunicação. Em ano eleitoral, " \
-               "informação errada pode influenciar o seu voto. Veja como se proteger.",
-               class: "subtitulo")
-        doc.button("🖨️ Imprimir cartilha", type: "button", class: "botao botao-secundario cartilha-imprimir",
+               "informação errada pode influenciar o seu voto. Veja como se proteger.")
+        doc.button("🖨️ Imprimir cartilha", type: "button", class: "cartilha-imprimir",
                                              id: "cartilha-imprimir", hidden: "hidden")
       end
 
-      doc.h3("1. Sinais de alerta", class: "cartilha-titulo")
+      titulo_secao(doc, 1, "Sinais de alerta", "Fique de olho quando aparecer…")
       doc.ul(class: "cartilha-alertas") do
         SINAIS_ALERTA.each do |icone, nome, descricao|
-          doc.li(class: "cartilha-alerta") do
+          doc.li(class: "cartilha-alerta cartilha-revelar") do
             doc.span(icone, class: "cartilha-icone", "aria-hidden" => "true")
             doc.h4(nome)
             doc.p_(descricao)
@@ -105,38 +105,56 @@ class InicioPage < BasePage
         end
       end
 
-      doc.h3("2. Como checar em 6 passos", class: "cartilha-titulo")
+      titulo_secao(doc, 2, "Como checar em 6 passos", "Leva menos de 2 minutos")
       doc.ol(class: "cartilha-passos") do
         PASSOS_CHECAGEM.each do |nome, descricao|
-          doc.li do
+          doc.li(class: "cartilha-revelar") do
             doc.strong(nome)
             doc.span(descricao)
           end
         end
       end
 
-      doc.h3("3. Atitudes do estudante", class: "cartilha-titulo")
+      titulo_secao(doc, 3, "Atitudes do estudante", "O que fazer e o que evitar")
       doc.div(class: "cartilha-atitudes") do
-        lista_atitudes(doc, "Faça", "✓", ATITUDES_FACA, "faca")
-        lista_atitudes(doc, "Evite", "✕", ATITUDES_EVITE, "evite")
+        lista_atitudes(doc, "Faça", "👍", ATITUDES_FACA, "faca")
+        lista_atitudes(doc, "Evite", "✋", ATITUDES_EVITE, "evite")
       end
 
-      doc.div(class: "cartilha-regra", role: "note") do
-        doc.strong("Regra de ouro: ")
-        doc.text("na dúvida, não compartilhe.")
+      doc.div(class: "cartilha-regra cartilha-revelar", role: "note") do
+        doc.span("💡", class: "cartilha-regra-icone", "aria-hidden" => "true")
+        doc.p_ do
+          doc.span("Regra de ouro", class: "cartilha-regra-rotulo")
+          doc.strong("Na dúvida, não compartilhe.")
+        end
       end
 
-      doc.h3("4. Onde checar", class: "cartilha-titulo")
+      titulo_secao(doc, 4, "Onde checar", "Fontes confiáveis de checagem")
       doc.ul(class: "cartilha-links") do
         ONDE_CHECAR.each do |nome, url|
-          doc.li { doc.a("#{nome} ↗", href: url, target: "_blank", rel: "noopener noreferrer") }
+          doc.li do
+            doc.a(href: url, target: "_blank", rel: "noopener noreferrer") do
+              doc.span(nome)
+              doc.span("↗", class: "cartilha-link-seta", "aria-hidden" => "true")
+            end
+          end
         end
       end
     end
   end
 
+  def titulo_secao(doc, numero, titulo, apoio)
+    doc.div(class: "cartilha-titulo") do
+      doc.span(numero.to_s, class: "cartilha-num", "aria-hidden" => "true")
+      doc.div do
+        doc.h3(titulo)
+        doc.p_(apoio)
+      end
+    end
+  end
+
   def lista_atitudes(doc, titulo, simbolo, itens, tipo)
-    doc.div(class: "cartilha-coluna cartilha-#{tipo}") do
+    doc.div(class: "cartilha-coluna cartilha-#{tipo} cartilha-revelar") do
       doc.h4 do
         doc.span(simbolo, class: "cartilha-simbolo", "aria-hidden" => "true")
         doc.text(titulo)
